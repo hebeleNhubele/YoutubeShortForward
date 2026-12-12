@@ -61,6 +61,11 @@ function clearAllForTab(tabId) {
   chrome.alarms.clear(getPollAlarmName(tabId));
 }
 
+chrome.tabs.onRemoved.addListener((tabId) => {
+  enabledTabs.delete(tabId);
+  clearAllForTab(tabId);
+});
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const tabId = sender?.tab?.id;
 
@@ -133,7 +138,10 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
         try {
           if (!location.pathname.startsWith('/shorts/')) return;
 
-          const video = document.querySelector('ytd-reel-video-renderer video');
+          const activeRenderer =
+            document.querySelector('ytd-reel-video-renderer[is-active]') ||
+            document.querySelector('ytd-reel-video-renderer');
+          const video = activeRenderer ? activeRenderer.querySelector('video') : null;
           const duration = video?.duration ?? 0;
           const currentTime = video?.currentTime ?? 0;
           const playbackRate = video?.playbackRate ?? 1;
@@ -141,24 +149,26 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
           const ended = video?.ended ?? false;
 
           const selectors = [
-            'button[aria-label*="Next"]',
-            'button[aria-label*="Siguiente"]',
-            'button[aria-label*="Próximo"]',
-            'button[aria-label*="Sonraki"]',
-            'button[aria-label*="Следующее"]',
-            'button[aria-label*="Suivant"]',
-            'button[aria-label*="Volgende"]',
-            'button[aria-label*="Nächste"]',
-            'button[aria-label*="次へ"]',
-            'button[aria-label*="다음"]',
-            'button[aria-label*="下一個"]',
-            'button[aria-label*="下一步"]',
+            'ytd-shorts #navigation-button-down button',
+            '#navigation-button-down button',
+            'ytd-shorts button[aria-label*="Next" i]',
+            'ytd-shorts button[aria-label*="Siguiente" i]',
+            'ytd-shorts button[aria-label*="Próximo" i]',
+            'ytd-shorts button[aria-label*="Sonraki" i]',
+            'ytd-shorts button[aria-label*="Следующее" i]',
+            'ytd-shorts button[aria-label*="Suivant" i]',
+            'ytd-shorts button[aria-label*="Volgende" i]',
+            'ytd-shorts button[aria-label*="Nächste" i]',
+            'ytd-shorts button[aria-label*="次へ"]',
+            'ytd-shorts button[aria-label*="다음"]',
+            'ytd-shorts button[aria-label*="下一個"]',
+            'ytd-shorts button[aria-label*="下一步"]',
           ];
 
           let nextButton = null;
           for (const selector of selectors) {
             const btn = document.querySelector(selector);
-            if (btn) {
+            if (btn && !btn.disabled && btn.getAttribute('aria-disabled') !== 'true') {
               nextButton = btn;
               break;
             }
@@ -185,13 +195,13 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
           }
 
           // Fallback to keyboard navigation used by the content script.
-          if (video) video.focus();
-          document.dispatchEvent(
+          const target = document.querySelector('ytd-shorts') || document.body || document;
+          target.dispatchEvent(
             new KeyboardEvent('keydown', {
-              key: 'j',
-              keyCode: 74,
-              code: 'KeyJ',
-              which: 74,
+              key: 'ArrowDown',
+              keyCode: 40,
+              code: 'ArrowDown',
+              which: 40,
               bubbles: true,
               cancelable: true,
               composed: true,
