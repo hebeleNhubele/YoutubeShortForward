@@ -63,7 +63,15 @@ youtube-shorts-auto-scroller/
 
 ## Version History
 
-### v2.1 (Current)
+### v2.2 (Current)
+
+- Fixed YouTube Trusted Types (`TrustedHTML`) error in floating button rendering
+- Updated Next Short button detection to target `ytd-shorts #navigation-button-down button` and visible enabled controls
+- Added `<video>` fallback selectors (`#shorts-player`, `ytd-shorts video`) and active monitoring loop
+- Improved SPA navigation handling (`yt-navigate-finish`, `popstate`, title observer) and extension reload cleanup
+- Fixed active video and `ArrowDown` fallback selectors in background service worker
+
+### v2.1
 
 - Fixed SPA entry issue where button could fail to appear without manual refresh
 - Registered background service worker in manifest

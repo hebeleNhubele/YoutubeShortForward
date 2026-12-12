@@ -1,7 +1,7 @@
 // ==UserScript===
 // @name         YouTube Shorts Auto-Scroller (SPA-Aware)
 // @namespace    http://tampermonkey.net/
-// @version      2.1
+// @version      2.2
 // @description  Auto-scrolls YouTube Shorts, robust to SPA navigation and video element reuse. Prevents play/pause on drag.
 // @author       Abdullah Anbar
 // ==/UserScript==
